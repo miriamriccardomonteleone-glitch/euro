@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euro Collector - Professional Edition</title>
+    <!-- Configurazione Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        body {
+            margin: 0; padding: 0; min-height: 100vh;
+            font-family: 'Trebuchet MS', Arial, sans-serif;
+            background-color: #f5f0e1; color: #332a15;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        header {
+            width: 100%; background: #3e331b; padding: 15px 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+            display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 20px;
+            box-sizing: border-box; color: #f5f0e1;
+        }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .logo-img { width: 65px; height: 65px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .app-title { font-size: 30px; font-weight: bold; color: #d4af37; text-transform: uppercase; filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.3)); }
+        
+        .stats-box {
+            background: rgba(212, 175, 55, 0.15); border: 2px dashed #d4af37;
+            padding: 10px 20px; border-radius: 12px; text-align: right; color: #f5f0e1;
+            min-width: 280px; box-sizing: border-box;
+        }
+        .progress-bar-container { width: 100%; background-color: rgba(255,255,255,0.2); border-radius: 10px; margin-top: 6px; overflow: hidden; height: 12px; }
+        .progress-bar { width: 0%; height: 100%; background: #4caf50; transition: width 0.3s ease; }
+        
+        /* Pannello Strumenti: Filtri e Backup */
+        .toolbar {
+            width: 95%; max-width: 1000px; margin-top: 20px; background: #ffffff;
+            padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center;
+            border: 1px solid #dcd6c5; box-sizing: border-box;
+        }
+        .filter-group, .backup-group { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn {
+            background: #fdfbf7; border: 1px solid #e3dec9; padding: 8px 14px;
+            border-radius: 8px; font-weight: bold; cursor: pointer; color: #3e331b;
+            transition: all 0.2s; font-size: 13px;
+        }
+        .btn:hover { background: #e3dec9; border-color: #3e331b; }
+        .btn.active { background: #3e331b; color: #d4af37; border-color: #3e331b; }
+        .btn-backup { background: #e8f5e9; border-color: #a5d6a7; color: #2e7d32; }
+        .btn-backup:hover { background: #c8e6c9; border-color: #2e7d32; }
+
+        .container { width: 95%; max-width: 1000px; margin-top: 20px; margin-bottom: 40px; display: flex; flex-direction: column; gap: 25px; }
+        
+        /* Card della Serie Rinnovata */
+        .serie-card { 
+            background: #ffffff; border: 1px solid #dcd6c5; padding: 20px; 
+            border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; gap: 15px; position: relative;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .card-header { 
+            font-size: 22px; font-weight: bold; display: flex; 
+            align-items: center; justify-content: space-between; color: #3e331b; 
+            border-bottom: 1px solid #f0e9d2; padding-bottom: 8px;
+        }
+        .header-info { display: flex; align-items: center; gap: 12px; }
+        .flag-img { width: 32px; height: auto; object-fit: contain; border: 1px solid #dcd6c5; border-radius: 4px; }
+        
+        /* Medaglia e mini-statistiche locali */
+        .card-badge-box { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .mini-progress { color: #2e7d32; font-weight: bold; background: #e8f5e9; padding: 4px 8px; border-radius: 6px; }
+        .medal { font-size: 20px; filter: grayscale(1); transition: filter 0.3s; }
+        .medal.earned { filter: grayscale(0) drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
+
+        .img-container { 
+            display: flex; align-items: center; justify-content: center; 
+            background: #fdfbf7; padding: 10px; border-radius: 12px; 
+            border: 1px solid #e3dec9; min-height: 60px;
+        }
+        .serie-img { width: 100%; height: auto; max-height: 100px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+
+        /* Griglia delle spunte e note */
+        .spunte-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 10px; }
+        .spunta-item {
+            background: #fdfbf7; border: 1px solid #e3dec9; padding: 10px 5px;
+            border-radius: 10px; display: flex; flex-direction: column; align-items: center;
+            gap: 6px; cursor: pointer; text-align: center; font-size: 13px; font-weight: bold;
+            transition: all 0.2s; position: relative;
+        }
+        .spunta-item:hover { background: #f5f0e1; border-color: #3e331b; }
+        .spunta-item.owned { background: #e8f5e9; border-color: #2e7d32; box-shadow: 0 0 6px rgba(46,125,50,0.15); }
+        .spunta-item input { transform: scale(1.2); cursor: pointer; }
+        
+        /* Indicatore presenza note */
+        .note-indicator {
+            position: absolute; top: 4px; right: 6px; font-size: 10px; color: #ff9800; display: none;
+        }
+        .spunta-item.has-note .note-indicator { display: block; }
+
+        /* Overlay Finestra Note */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none; justify-content: center;
+            align-items: center; z-index: 1000; backdrop-filter: blur(3px);
+        }
+        .modal-box {
+            background: #ffffff; padding: 25px; border-radius: 15px;
+            width: 90%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column; gap: 15px; border: 2px solid #3e331b;
+        }
+        .modal-title { font-size: 18px; font-weight: bold; color: #3e331b; }
+        .modal-box textarea {
+            width: 100%; height: 100px; resize: none; padding: 10px;
+            border-radius: 8px; border: 1px solid #e3dec9; font-family: sans-serif;
+            box-sizing: border-box; font-size: 14px;
+        }
+
+        @media (max-width: 680px) {
+            header { flex-direction: column; align-items: center; text-align: center; padding: 15px; }
+            .header-left { flex-direction: column; gap: 5px; }
+            .stats-box { text-align: center; width: 100%; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .filter-group, .backup-group { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <img src="logo.png" class="logo-img" alt="Logo" onerror="this.style.display='none'">
+            <div class="app-title">Euro Collector</div>
+        </div>
+        <div class="stats-box">
+            <div style="font-size: 14px; font-weight: bold; opacity: 0.9;">📊 STATO DELLA COLLEZIONE</div>
+            <div id="stats-text" style="font-size: 18px; margin-top: 3px; font-weight: bold; color: #4caf50;">0 / 0 monete raccolte (0%)</div>
+            <div class="progress-bar-container"><div class="progress-bar" id="progress-bar"></div></div>
+        </div>
+    </header>
+
+    <!-- Pannello Strumenti di Controllo -->
+    <div class="toolbar">
+        <div class="filter-group">
+            <button class="btn active" onclick="filtraFascio('tutti', this)">🌍 Tutti</button>
+            <button class="btn" onclick="filtraFascio('classici', this)">🇪🇺 UE Classica</button>
+            <button class="btn" onclick="filtraFascio('micro', this)">👑 Microstati</button>
+            <button class="btn" onclick="filtraFascio('mancanti', this)">🔎 Solo Mancanti</button>
+        </div>
+        <div class="backup-group">
+            <button class="btn btn-backup" onclick="esportaSalvataggi()">💾 Esporta Backup</button>
+            <button class="btn btn-backup" onclick="importaSalvataggi()">📂 Carica Backup</button>
+            <input type="file" id="file-backup" style="display: none;" onchange="elaboraFileBackup(event)">
+        </div>
+    </div>
+
+    <div class="container" id="main-container"></div>
+
+    <!-- Finestra di Dialogo per Inserimento Note -->
+    <div class="modal-overlay" id="note-modal">
+        <div class="modal-box">
+            <div class="modal-title" id="modal-coin-title">Scrivi una nota per questa moneta</div>
+            <textarea id="modal-text-area" placeholder="Es: Trovata nel resto del bar il..."></textarea>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn" onclick="chiudiModalNote(false)">Annulla</button>
+                <button class="btn" style="background:#2e7d32; color:#fff; border-color:#2e7d32;" onclick="chiudiModalNote(true)">Salva Nota</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tagli = ["1 cent", "2 cent", "5 cent", "10 cent", "20 cent", "50 cent", "1 Euro", "2 Euro"];
+
+        const catalogoSerie = [
+            { paese: "Andorra", flagFile: "andorra.png", info: "Serie Unica", file: "monete Andorra.png", gruppo: "micro" },
+            { paese: "Austria", flagFile: "austria.png", info: "Serie Unica", file: "monete Austria.png", gruppo: "classici" },
+            { paese: "Belgio", flagFile: "belgio.png", info: "1ª Serie (2002)", file: "monete Belgio 4.png", gruppo: "classici" },
+            { paese: "Belgio", flagFile: "belgio.png", info: "2ª Serie (2008)", file: "monete Belgio 2.png", gruppo: "classici" },
+            { paese: "Bulgaria", flagFile: "bulgaria.png", info: "Serie Unica", file: "monete Bulgaria.png", gruppo: "classici" },
+            { paese: "Cipro", flagFile: "cipro.png", info: "Serie Unica", file: "monete Cipro.png", gruppo: "classici" },
+            { paese: "Croazia", flagFile: "croazia.png", info: "Serie Unica", file: "monete Croazia.png", gruppo: "classici" },
+            { paese: "Estonia", flagFile: "estonia.png", info: "Serie Unica", file: "monete Estonia.png", gruppo: "classici" },
+            { paese: "Finlandia", flagFile: "finlandia.png", info: "Serie Unica", file: "monete Finlandia.png", gruppo: "classici" },
+            { paese: "Francia", flagFile: "francia.png", info: "1ª Serie Classica", file: "monete Francia.png", gruppo: "classici" },
+            { paese: "Francia", flagFile: "francia.png", info: "2ª Serie (2022/2024)", file: "monete Francia 2.png", gruppo: "classici" },
+            { paese: "Germania", flagFile: "germania.png", info: "Serie Unica", file: "monete Germania.png", gruppo: "classici" },
+            { paese: "Grecia", flagFile: "grecia.png", info: "Serie Unica", file: "monete Grecia.png", gruppo: "classici" },
+            { paese: "Irlanda", flagFile: "irlanda.png", info: "Serie Unica", file: "monete Irlanda.png", gruppo: "classici" },
+            { paese: "Italia", flagFile: "italia.png", info: "Serie Unica", file: "monete Italia.png", gruppo: "classici" },
+            { paese: "Lettonia", flagFile: "lettonia.png", info: "Serie Unica", file: "monete Lettonia.png", gruppo: "classici" },
+            { paese: "Lituania", flagFile: "lituania.png", info: "Serie Unica", file: "monete Lituania.png", gruppo: "classici" },
+            { paese: "Lussemburgo", flagFile: "lussemburgo.png", info: "Granduca Enrico", file: "monete Lussemburgo.png", gruppo: "classici" },
+            { paese: "Lussemburgo", flagFile: "lussemburgo.png", info: "Granduca Guglielmo V (2026)", file: "monete Lussemburgo 2.png", gruppo: "classici" },
+            { paese: "Malta", flagFile: "malta.png", info: "Serie Unica", file: "monete Malta.png", gruppo: "classici" },
+            { paese: "Paesi Bassi", flagFile: "paesi bassi.png", info: "Regina Beatrice", file: "monete Paesi Bassi.png", gruppo: "classici" },
+            { paese: "Paesi Bassi", flagFile: "paesi bassi.png", info: "Re Willem-Alexander", file: "monete Paesi Bassi 2.png", gruppo: "classici" },
+            { paese: "Portogallo", flagFile: "portogallo.png", info: "Serie Unica", file: "monete Portogallo.png", gruppo: "classici" },
+            { paese: "Slovacchia", flagFile: "slovacchia.png", info: "Serie Unica", file: "monete Slovacchia.png", gruppo: "classici" },
+            { paese: "Slovenia", flagFile: "slovenia.png", info: "Serie Unica", file: "monete Slovenia.png", gruppo: "classici" },
+            { paese: "Spagna", flagFile: "spagna.png", info: "Juan Carlos I", file: "monete Spagna.png", gruppo: "classici" },
+            { paese: "Spagna", flagFile: "spagna.png", info: "Filippo VI", file: "monete Spagna 2.png", gruppo: "classici" },
+            { paese: "Città del Vaticano", flagFile: "vaticano.png", info: "Giovanni Paolo II", file: "monete Vaticano 1.png", gruppo: "micro" },
+            { paese: "Città del Vaticano", flagFile: "vaticano.png", info: "Benedetto XVI", file: "monete Vaticano 2.png", gruppo: "micro" },
+            { paese: "Città del Vaticano", flagFile: "vaticano.png", info: "Francesco Profilo", file: "monete Vaticano 3.png", gruppo: "micro" },
+            { paese: "Città del Vaticano", flagFile: "vaticano.png", info: "Francesco Stemma", file: "monete Vaticano 4.png", gruppo: "micro" },
+            { paese: "Monaco", flagFile: "monaco.png", info: "Ranieri III", file: "monete Monaco.png", gruppo: "micro" },
+            { paese: "Monaco", flagFile: "monaco.png", info: "Alberto II (2006)", file: "monete Monaco 2.png", gruppo: "micro" },
+            { paese: "Monaco", flagFile: "monaco.png", info: "Alberto II Aggiornata (2025)", file: "monete Monaco 3.png", gruppo: "micro" },
+            { paese: "San Marino", flagFile: "san marino.png", info: "1ª Serie (2002)", file: "monete San Marino.png", gruppo: "micro" },
+            { paese: "San Marino", flagFile: "san marino.png", info: "2ª Serie (2017)", file: "monete San Marino 2.png", gruppo: "micro" }
+        ];
+
+        let idInModificaNote = null;
+        const container = document.getElementById("main-container");
+
+        catalogoSerie.forEach(function(s, indexSerie) {
+            const card = document.createElement("div");
+            card.className = "serie-card";
+            card.setAttribute("data-gruppo", s.gruppo);
+            card.id = "card_serie_" + indexSerie;
+            
+            let htmlSpunte = '<div class="spunte-grid">';
+            tagli.forEach(function(taglio) {
+                const idMoneta = ('moneta_' + s.file + '_' + taglio).replace(/ /g, '_');
+                htmlSpunte += '\
+                    <div class="spunta-item" id="box_' + idMoneta + '" onclick="cliccoMoneta(\'' + idMoneta + '\', event)" ondblclick="apriModalNote(\'' + idMoneta + '\', \'' + s.paese + ' (' + taglio + ')\')">\
+                        <span class="note-indicator">📝</span>\
+                        <span>' + taglio + '</span>\
+                        <input type="checkbox" id="' + idMoneta + '" onchange="cambioSpunta(\'' + idMoneta + '\')">\
+                    </div>\
+                ';
+            });
+            htmlSpunte += '</div>';
+
+            card.innerHTML = '\
+                <div class="card-header">\
+                    <div class="header-info">\
+                        <img src="' + s.flagFile + '" class="flag-img" alt="Bandiera ' + s.paese + '" onerror="this.style.display=\'none\'">\
+                        <span><strong>' + s.paese + '</strong> <span style="font-size:16px; color:#6b5a37;">(' + s.info + ')</span></span>\
+                    </div>\
+                    <div class="card-badge-box">\
+                        <span class="mini-progress" id="count_' + indexSerie + '">0 / 8</span>\
+                        <span class="medal" id="medal_' + indexSerie + '">🏆</span>\
+                    </div>\
+                </div>\
+                <div class="img-container">\
+                    <img class="serie-img" src="' + s.file + '" alt="Serie ' + s.paese + '" onerror="this.src=\'https://wikimedia.org\'">\
+                </div>\
+                ' + htmlSpunte + '\
+            ';
+            container.appendChild(card);
+        });
+
+        function cliccoMoneta(id, event) {
+            const checkbox = document.getElementById(id);
+            if (event.target !== checkbox) { checkbox.checked = !checkbox.checked; }
+            cambioSpunta(id);
+        }
+
+        function cambioSpunta(id) {
+            const checkbox = document.getElementById(id);
+            const box = document.getElementById("box_" + id);
+            if (checkbox.checked) {
+                box.classList.add('owned');
+                localStorage.setItem(id, "true");
+            } else {
+                box.classList.remove('owned');
+                localStorage.removeItem(id);
+            }
+            aggiornaStats();
+        }
+
+        function aggiornaStats() {
+            const tutteLeCheck = document.querySelectorAll('input[type="checkbox"]');
+            const selezionate = document.querySelectorAll('input[type="checkbox"]:checked');
+            document.getElementById("stats-text").innerHTML = selezionate.length + " / " + tutteLeCheck.length + " monete raccolte (" + (tutteLeCheck.length > 0 ? Math.round((selezionate.length / tutteLeCheck.length) * 100) : 0) + "%)";
+            document.getElementById("progress-bar").style.width = (tutteLeCheck.length > 0 ? (selezionate.length / tutteLeCheck.length) * 100 : 0) + "%";
+
+            catalogoSerie.forEach(function(s, indexSerie) {
+                const card = document.getElementById("card_serie_" + indexSerie);
+                const checksDellaCard = card.querySelectorAll('input[type="checkbox"]');
+                const selezionatiDellaCard = card.querySelectorAll('input[type="checkbox"]:checked');
+                
+                document.getElementById("count_" + indexSerie).innerHTML = selezionatiDellaCard.length + " / 8";
+                const medaglia = document.getElementById("medal_" + indexSerie);
+                
+                if(selezonatiDellaCard.length === 8) {
+                    medaglia.classList.add("earned");
+                    card.setAttribute("data-completata", "true");
+                } else {
+                    medaglia.classList.remove("earned");
+                    card.setAttribute("data-completata", "false");
+                }
+            });
+        }
+
+        function filtraFascio(tipo, bottone) {
+            document.querySelectorAll('.toolbar .filter-group .btn').forEach(b => b.classList.remove('active'));
+            bottone.classList.add('active');
+
+            catalogoSerie.forEach(function(s, indexSerie) {
+                const card = document.getElementById("card_serie_" + indexSerie);
+                if (tipo === "tutti") {
+                    card.style.display = "flex";
+                } else if (tipo === "mancanti") {
+                    card.style.display = card.getAttribute("data-completata") === "true" ? "none" : "flex";
+                } else {
+                    card.style.display = card.getAttribute("data-gruppo") === tipo ? "flex" : "none";
+                }
+            });
+        }
+
+        function apriModalNote(id, titoloMoneta) {
+            idInModificaNote = id;
+            document.getElementById("modal-coin-title").innerText = "Nota personale: " + titoloMoneta;
+            document.getElementById("modal-text-area").value = localStorage.getItem("nota_" + id) || "";
+            document.getElementById("note-modal").style.display = "flex";
+        }
+
+        function chiudiModalNote(salva) {
+            if (salva && idInModificaNote) {
+                const testo = document.getElementById("modal-text-area").value.trim();
+                const box = document.getElementById("box_" + idInModificaNote);
+                if (testo !== "") {
+                    localStorage.setItem("nota_" + idInModificaNote, testo);
+                    box.classList.add("has-note");
+                } else {
+                    localStorage.removeItem("nota_" + idInModificaNote);
+                    box.classList.remove("has-note");
+                }
+            }
+            document.getElementById("note-modal").style.display = "none";
+            idInModificaNote = null;
+        }
+
+        function esportaSalvataggi() {
+            let datiBackup = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const chiave = localStorage.key(i);
+                datiBackup[chiave] = localStorage.getItem(chiave);
+            }
+            const stringaFile = JSON.stringify(datiBackup);
+            const blob = new Blob([stringaFile], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "backup_euro_collector.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importaSalvataggi() {
+            document.getElementById("file-backup").click();
+        }
+
+        function elaboraFileBackup(event) {
+            const file = event.target.files;
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dati = JSON.parse(e.target.result);
+                    localStorage.clear();
+                    for (const chiave in dati) {
+                        localStorage.setItem(chiave, dati[chiave]);
+                    }
+                    alert("Backup caricato con successo! La pagina si aggiornerà ora.");
+                    window.location.reload();
+                } catch (err) {
+                    alert("Errore nel file di backup selezionato.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function caricaSalvataggi() {
+            const tutteLeCheck = document.querySelectorAll('input[type="checkbox"]');
+            tutteLeCheck.forEach(function(checkbox) {
+                const id = checkbox.id;
+                if (localStorage.getItem(id) === "true") {
+                    checkbox.checked = true;
+                    document.getElementById("box_" + id).classList.add('owned');
+                }
+                if (localStorage.getItem("nota_" + id)) {
+                    document.getElementById("box_" + id).classList.add("has-note");
+                }
+            });
+            aggiornaStats();
+        }
+
+        caricaSalvataggi();
+    </script>
+</body>
+</html>
